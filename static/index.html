@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal AI Interface</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Personal AI Interface</h1>
+            <div class="header-controls">
+                <div class="model-selector">
+                    <label for="model-select">Model:</label>
+                    <select id="model-select">
+                        <option value="">Loading models...</option>
+                    </select>
+                    <button id="refresh-models" title="Refresh models">↻</button>
+                </div>
+                <div class="thinking-toggle">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="thinking-mode" />
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-text">Thinking Mode</span>
+                    </label>
+                </div>
+            </div>
+        </header>
+
+        <div class="chat-container">
+            <div id="messages" class="messages"></div>
+        </div>
+
+        <div class="input-container">
+            <textarea
+                id="prompt-input"
+                placeholder="Type your message here... (Shift+Enter for new line, Enter to send)"
+                rows="3"
+            ></textarea>
+            <button id="send-button">Send</button>
+        </div>
+
+        <div class="status-bar">
+            <span id="status">Ready</span>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
