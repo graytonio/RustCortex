@@ -17,7 +17,7 @@ pub fn create_app(state: Arc<AppState>) -> Router {
         .route("/api/chat", post(handlers::chat::chat_handler))
         .route("/api/models", get(handlers::models::list_models))
         .route("/health", get(handlers::health::health_check))
-        .nest_service("/", ServeDir::new("static"))
+        .nest_service("/", ServeDir::new("dist"))
         .layer(CorsLayer::permissive())
         .layer(TraceLayer::new_for_http())
         .with_state(state)

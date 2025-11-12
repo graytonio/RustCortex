@@ -1,47 +1,72 @@
 # Personal AI Interface
 
-A modern, Rust-based web UI for interacting with AI models hosted by Ollama.
+A modern web application for interacting with AI models hosted by Ollama, built with Rust (backend) and Svelte + Tailwind CSS (frontend).
 
 ## Features
 
-- Clean, responsive chat interface
-- Real-time streaming responses
-- Full conversation history support
-- Markdown rendering with syntax highlighting
-- Model selection dropdown
-- Support for multiple Ollama models
-- Thinking mode toggle for enhanced reasoning
-- Modern gradient UI design
-- Server-Sent Events (SSE) for streaming
+- **Modern UI**: Built with Svelte and Tailwind CSS for a responsive, component-based interface
+- **Real-time Streaming**: Server-Sent Events (SSE) for live response streaming
+- **Full Conversation History**: Maintains context across the session
+- **Markdown Rendering**: Rich text formatting with syntax highlighting (highlight.js)
+- **Model Selection**: Easy dropdown to switch between available Ollama models
+- **Thinking Mode**: Toggle to see the AI's reasoning process
+- **Persistent Settings**: Automatically remembers your last selected model and thinking mode
+- **Gradient Design**: Beautiful, modern UI with smooth animations
+
+## Tech Stack
+
+### Backend
+- **Rust** with Axum web framework
+- **Type-safe API** with separated frontend/backend types
+- **Modular architecture** with handlers, types, and Ollama client
+
+### Frontend
+- **Svelte 5** for reactive components
+- **Tailwind CSS 4** for styling
+- **Vite** for build tooling
+- **Marked** for markdown parsing
+- **Highlight.js** for code syntax highlighting
 
 ## Prerequisites
 
-- Rust (1.70 or later)
-- Ollama installed and running
-- Ollama models downloaded (e.g., `ollama pull llama2`, `ollama pull mistral`)
+- **Rust** (1.70 or later)
+- **Node.js** (18 or later)
+- **Ollama** installed and running
+- **Ollama models** downloaded (e.g., `ollama pull llama2`, `ollama pull mistral`)
 
 ## Installation
 
-1. Make sure Ollama is running:
+### 1. Start Ollama
+
 ```bash
 ollama serve
 ```
 
-2. Download some models if you haven't already:
+### 2. Download Models
+
 ```bash
 ollama pull llama2
 ollama pull mistral
 ```
 
-3. Build and run the application:
+### 3. Build Frontend
+
+```bash
+cd frontend
+npm install
+npm run build
+cd ..
+```
+
+### 4. Run Backend
+
 ```bash
 cargo run --release
 ```
 
-4. Open your browser and navigate to:
-```
-http://localhost:3000
-```
+### 5. Open Browser
+
+Navigate to: `http://localhost:3000`
 
 ## Configuration
 
@@ -60,9 +85,19 @@ OLLAMA_URL=http://your-ollama-server:11434 cargo run --release
 5. Watch the AI response stream in real-time
 6. Click the refresh button (↻) to reload available models
 
+**Note**: Your model selection and thinking mode preference are automatically saved and will be restored when you return to the application.
+
 ### Thinking Mode
 
 When enabled, thinking mode allows compatible models to show their reasoning process before providing an answer. This can help you understand how the AI arrives at its conclusions and can improve response quality for complex questions.
+
+### Persistent Settings
+
+The application automatically saves your preferences to browser localStorage:
+- **Model Selection**: Your last selected model is remembered
+- **Thinking Mode**: Your thinking mode toggle state is preserved
+- Settings are restored when you reload or revisit the page
+- If a saved model is no longer available, the app defaults to the first available model
 
 ## API Endpoints
 
@@ -72,12 +107,46 @@ When enabled, thinking mode allows compatible models to show their reasoning pro
 
 ## Architecture
 
-- **Backend**: Axum web framework with async Rust
-- **Frontend**: Vanilla JavaScript with Server-Sent Events
-- **Communication**: REST API + SSE for streaming
-- **AI Provider**: Ollama
+### Backend Structure
+```
+src/
+├── main.rs              # Entry point
+├── lib.rs               # App configuration & routing
+├── ollama.rs            # Ollama client & server types
+└── handlers/
+    ├── mod.rs           # Module exports
+    ├── types.rs         # Frontend API types & conversions
+    ├── health.rs        # Health check endpoint
+    ├── models.rs        # Model listing endpoint
+    └── chat.rs          # Chat streaming endpoint
+```
 
-### Newline Handling
+### Frontend Structure
+```
+frontend/
+├── src/
+│   ├── App.svelte           # Main application component
+│   ├── app.css              # Tailwind directives
+│   ├── main.js              # Entry point
+│   └── lib/
+│       ├── stores.js        # Svelte stores (state management)
+│       ├── api.js           # API communication layer
+│       ├── Header.svelte    # Header with model selector
+│       ├── ChatMessage.svelte  # Individual message component
+│       └── MessageInput.svelte # Input area component
+├── tailwind.config.js   # Tailwind configuration
+├── vite.config.js       # Vite build configuration
+└── package.json
+```
+
+### Type Separation
+
+The application maintains strict separation between frontend API types and Ollama server types:
+- **Frontend Types** (`handlers/types.rs`): `ApiMessage`, `ApiModel`, `ChatRequest`, `ModelsResponse`
+- **Ollama Types** (`ollama.rs`): `Message`, `Model`, `OllamaRequest`, `OllamaOptions`
+- **Conversion Layer**: Automatic conversion via `From` traits
+
+### SSE Newline Handling
 
 Since SSE uses newlines as message delimiters, the application uses an escape/unescape mechanism:
 - Backend escapes newlines (`\n` → `\\n`) before sending
@@ -87,10 +156,40 @@ This ensures proper markdown rendering with paragraphs, headers, and code blocks
 
 ## Development
 
-To run in development mode with debug logging:
+### Backend Development
 
+Run with debug logging:
 ```bash
 RUST_LOG=debug cargo run
+```
+
+Run tests:
+```bash
+cargo test
+```
+
+### Frontend Development
+
+For development with hot reload:
+
+1. In one terminal, run the backend:
+```bash
+cargo run
+```
+
+2. In another terminal, run the Vite dev server:
+```bash
+cd frontend
+npm run dev
+```
+
+3. Open `http://localhost:5173` (Vite proxies API calls to port 3000)
+
+### Build for Production
+
+```bash
+cd frontend && npm run build && cd ..
+cargo build --release
 ```
 
 ### Debug Logging
