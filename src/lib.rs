@@ -4,6 +4,7 @@ use tower_http::{cors::CorsLayer, services::ServeDir, trace::TraceLayer};
 
 pub mod handlers;
 pub mod ollama;
+pub mod tools;
 
 use crate::ollama::OllamaClient;
 

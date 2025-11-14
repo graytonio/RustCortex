@@ -10,7 +10,8 @@ A modern web application for interacting with AI models hosted by Ollama, built 
 - **Markdown Rendering**: Rich text formatting with syntax highlighting (highlight.js)
 - **Model Selection**: Easy dropdown to switch between available Ollama models
 - **Thinking Mode**: Toggle to see the AI's reasoning process
-- **Persistent Settings**: Automatically remembers your last selected model and thinking mode
+- **Web Search Tool**: Enable AI models to search the web for current information using DuckDuckGo
+- **Persistent Settings**: Automatically remembers your last selected model, thinking mode, and web search preferences
 - **Gradient Design**: Beautiful, modern UI with smooth animations
 
 ## Tech Stack
@@ -19,6 +20,8 @@ A modern web application for interacting with AI models hosted by Ollama, built 
 - **Rust** with Axum web framework
 - **Type-safe API** with separated frontend/backend types
 - **Modular architecture** with handlers, types, and Ollama client
+- **Web Search Integration** with DuckDuckGo (urlencoding for query handling)
+- **Tool Calling Support** for Ollama's function calling API
 
 ### Frontend
 - **Svelte 5** for reactive components
@@ -80,22 +83,38 @@ OLLAMA_URL=http://your-ollama-server:11434 cargo run --release
 
 1. Select a model from the dropdown menu in the header
 2. (Optional) Enable "Thinking Mode" toggle to see the AI's reasoning process
-3. Type your message in the input box
-4. Press Enter to send (Shift+Enter for new lines)
-5. Watch the AI response stream in real-time
-6. Click the refresh button (↻) to reload available models
+3. (Optional) Enable "Web Search" toggle to allow the AI to search the web for current information
+4. Type your message in the input box
+5. Press Enter to send (Shift+Enter for new lines)
+6. Watch the AI response stream in real-time
+7. Click the refresh button (↻) to reload available models
 
-**Note**: Your model selection and thinking mode preference are automatically saved and will be restored when you return to the application.
+**Note**: Your model selection, thinking mode, and web search preferences are automatically saved and will be restored when you return to the application.
 
 ### Thinking Mode
 
 When enabled, thinking mode allows compatible models to show their reasoning process before providing an answer. This can help you understand how the AI arrives at its conclusions and can improve response quality for complex questions.
+
+### Web Search
+
+When enabled, the web search feature provides AI models with the ability to search the internet for current information:
+- **Tool Calling**: Uses Ollama's tool/function calling API to allow models to invoke web searches
+- **DuckDuckGo Integration**: Searches are performed using DuckDuckGo (no API key required)
+- **Automatic Execution**: When the model determines it needs current information, it will automatically search and incorporate the results
+- **Multi-turn Conversations**: The system handles multiple tool calls in a single conversation seamlessly
+- **Model Compatibility**: Works with Ollama models that support tool calling (e.g., Llama 3.1, Mistral)
+
+**Example use cases**:
+- "What's the current weather in New York?"
+- "What are the latest news headlines today?"
+- "Who won the most recent Super Bowl?"
 
 ### Persistent Settings
 
 The application automatically saves your preferences to browser localStorage:
 - **Model Selection**: Your last selected model is remembered
 - **Thinking Mode**: Your thinking mode toggle state is preserved
+- **Web Search**: Your web search toggle state is preserved
 - Settings are restored when you reload or revisit the page
 - If a saved model is no longer available, the app defaults to the first available model
 

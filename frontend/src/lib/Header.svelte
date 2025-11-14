@@ -1,5 +1,5 @@
 <script>
-  import { models, currentModel, thinkingMode, conversationHistory, statusMessage } from './stores.js';
+  import { models, currentModel, thinkingMode, webSearchEnabled, conversationHistory, statusMessage } from './stores.js';
   import { fetchModels } from './api.js';
   import { onMount } from 'svelte';
 
@@ -88,6 +88,19 @@
           class="sr-only peer"
         />
         <div class="w-11 h-6 bg-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+      </label>
+    </div>
+
+    <!-- Web Search Toggle -->
+    <div class="flex items-center gap-3">
+      <span class="text-sm font-medium">Web Search:</span>
+      <label class="relative inline-flex items-center cursor-pointer">
+        <input
+          type="checkbox"
+          bind:checked={$webSearchEnabled}
+          class="sr-only peer"
+        />
+        <div class="w-11 h-6 bg-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
       </label>
     </div>
   </div>

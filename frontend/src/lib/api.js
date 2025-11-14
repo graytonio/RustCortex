@@ -9,7 +9,7 @@ export async function fetchModels() {
   return data.models;
 }
 
-export async function* streamChat(model, messages, enableThinking, contextSize = 4096) {
+export async function* streamChat(model, messages, enableThinking, enableWebSearch = false, contextSize = 4096) {
   const response = await fetch(`${API_BASE}/api/chat`, {
     method: 'POST',
     headers: {
@@ -20,6 +20,7 @@ export async function* streamChat(model, messages, enableThinking, contextSize =
       messages,
       stream: true,
       enable_thinking: enableThinking,
+      enable_web_search: enableWebSearch,
       context_size: contextSize,
     }),
   });

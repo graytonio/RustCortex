@@ -1,8 +1,9 @@
 use axum::{body::Bytes};
 use futures::Stream;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct OllamaOptions {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub enable_thinking: Option<bool>,
@@ -15,6 +16,34 @@ pub struct OllamaOptions {
 pub struct Message {
     pub role: String,
     pub content: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tool_calls: Option<Vec<ToolCall>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ToolCall {
+    pub id: String,
+    pub function: ToolCallFunction,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ToolCallFunction {
+    pub name: String,
+    pub arguments: Value,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Tool {
+    #[serde(rename = "type")]
+    pub tool_type: String,
+    pub function: ToolFunction,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ToolFunction {
+    pub name: String,
+    pub description: String,
+    pub parameters: Value,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -23,6 +52,8 @@ pub struct OllamaRequest {
     pub messages: Vec<Message>,
     pub stream: bool,
     pub options: OllamaOptions,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tools: Option<Vec<Tool>>,
 }
 
 
@@ -78,6 +109,7 @@ impl OllamaClient {
         model: String,
         messages: Vec<Message>,
         options: OllamaOptions,
+        tools: Option<Vec<Tool>>,
     ) -> Result<impl Stream<Item = reqwest::Result<Bytes>>, String> {
         let url = format!("{}/api/chat", self.base_url);
 
@@ -86,6 +118,7 @@ impl OllamaClient {
             messages: messages,
             stream: true,
             options: options,
+            tools: tools,
         };
 
         let response = self.http_client
@@ -96,9 +129,10 @@ impl OllamaClient {
             .map_err(|e| e.to_string())?;
 
         if !response.status().is_success() {
+            tracing::error!("API Request Failed: {:?}", response.bytes().await);
             return Err("Failed to generate new chat message".to_string())
         }
-        
+
         Ok(response.bytes_stream())
     }
 }
@@ -127,6 +161,7 @@ mod tests {
         let message = Message {
             role: "user".to_string(),
             content: "Hello".to_string(),
+            tool_calls: None,
         };
 
         let json = serde_json::to_string(&message).unwrap();

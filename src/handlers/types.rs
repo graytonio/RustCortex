@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use serde_json::json;
 
 /// Message format for frontend API
 /// Represents a single message in the conversation
@@ -19,6 +20,8 @@ pub struct ChatRequest {
     pub enable_thinking: bool,
     #[serde(default = "default_context_size")]
     pub context_size: i32,
+    #[serde(default)]
+    pub enable_web_search: bool,
 }
 
 fn default_context_size() -> i32 {
@@ -54,6 +57,7 @@ impl From<ApiMessage> for crate::ollama::Message {
         crate::ollama::Message {
             role: msg.role,
             content: msg.content,
+            tool_calls: None
         }
     }
 }
@@ -84,8 +88,34 @@ impl ChatRequest {
             .map(|msg| crate::ollama::Message {
                 role: msg.role.clone(),
                 content: msg.content.clone(),
+                tool_calls: None
             })
             .collect()
+    }
+
+    /// Build tools array if web search is enabled
+    pub fn to_ollama_tools(&self) -> Option<Vec<crate::ollama::Tool>> {
+        if !self.enable_web_search {
+            return None;
+        }
+
+        Some(vec![crate::ollama::Tool {
+            tool_type: "function".to_string(),
+            function: crate::ollama::ToolFunction {
+                name: "web_search".to_string(),
+                description: "Search the web for current information. Use this when you need up-to-date information, facts, or data that may not be in your training data.".to_string(),
+                parameters: json!({
+                    "type": "object",
+                    "required": ["query"],
+                    "properties": {
+                        "query": {
+                            "type": "string",
+                            "description": "The search query to look up on the web"
+                        }
+                    }
+                }),
+            },
+        }])
     }
 }
 
@@ -110,6 +140,7 @@ mod tests {
         let ollama_msg = crate::ollama::Message {
             role: "assistant".to_string(),
             content: "Hi there".to_string(),
+            tool_calls: None
         };
 
         let api_msg: ApiMessage = ollama_msg.into();
@@ -139,6 +170,7 @@ mod tests {
             stream: true,
             enable_thinking: true,
             context_size: 8192,
+            enable_web_search: false,
         };
 
         let options = request.to_ollama_options();
@@ -163,6 +195,7 @@ mod tests {
             stream: true,
             enable_thinking: false,
             context_size: 4096,
+            enable_web_search: false,
         };
 
         let ollama_messages = request.to_ollama_messages();

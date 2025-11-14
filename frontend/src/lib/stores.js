@@ -28,3 +28,4 @@ export const conversationHistory = writable([]);
 export const isGenerating = writable(false);
 export const statusMessage = writable('Ready');
 export const thinkingMode = persistentStore('thinkingMode', false);
+export const webSearchEnabled = persistentStore('webSearchEnabled', false);

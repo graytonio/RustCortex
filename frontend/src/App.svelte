@@ -3,7 +3,7 @@
   import Header from './lib/Header.svelte';
   import ChatMessage from './lib/ChatMessage.svelte';
   import MessageInput from './lib/MessageInput.svelte';
-  import { conversationHistory, isGenerating, statusMessage, currentModel, thinkingMode } from './lib/stores.js';
+  import { conversationHistory, isGenerating, statusMessage, currentModel, thinkingMode, webSearchEnabled } from './lib/stores.js';
   import { streamChat } from './lib/api.js';
   import { marked } from 'marked';
   import 'highlight.js/styles/github-dark.css';
@@ -51,7 +51,8 @@
       for await (const chunk of streamChat(
         $currentModel,
         $conversationHistory.slice(0, -1), // Don't include the empty assistant message
-        $thinkingMode
+        $thinkingMode,
+        $webSearchEnabled
       )) {
         fullResponse += chunk;
 
